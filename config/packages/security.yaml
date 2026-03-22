@@ -1,0 +1,16 @@
+# config/packages/security.yaml
+security:
+    # Define a provider
+    providers:
+        users_in_memory: { memory: null }
+
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+        main:
+            lazy: true
+            provider: users_in_memory
+
+    # This allows all pages to be publicly accessible
+    access_control: []

@@ -1,0 +1,247 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block body %}
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card bg-dark shadow border-0 rounded-lg overflow-hidden">
+                    <div class="profile-header bg-gradient-primary text-white p-5 text-center position-relative">
+                        <div class="avatar-container position-relative mx-auto mb-3">
+                            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center mx-auto overflow-hidden shadow-lg"
+                                 style="width: 180px; height: 180px; border: 5px solid rgba(255,255,255,0.3);"
+                                 id="avatarPlaceholder">
+                                <span class="display-4 text-white" id="placeholderInitial">G</span>
+                            </div>
+                            <img id="avatarPreview"
+                                 style="display: none; width: 180px; height: 180px; object-fit: cover; border: 5px solid rgba(255,255,255,0.3);"
+                                 class="rounded-circle position-absolute top-0 start-50 translate-middle-x shadow-lg"
+                                 alt="Profile Avatar">
+                            <label for="avatar" class="upload-btn position-absolute bottom-0 end-0 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+                                   style="width: 45px; height: 45px; cursor: pointer; transition: all 0.2s ease;">
+                                <i class="bi bi-camera-fill fs-5"></i>
+                            </label>
+                        </div>
+                        <h2 class="mb-1 fw-bold">My Profile</h2>
+                        <p class="text-white-50">Customize your profile settings</p>
+                    </div>
+                    <div class="card-body p-4 p-lg-5">
+                        <div id="successAlert" class="alert alert-success alert-dismissible fade show" style="display: none;">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            Profile updated successfully!
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                        <div id="errorAlert" class="alert alert-danger alert-dismissible fade show" style="display: none;">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            <span id="errorMessage">There was an error updating your profile.</span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+
+                        <form id="profileForm" class="mt-4">
+                            <div class="mb-4">
+                                <label for="username" class="form-label fw-bold">Username</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-primary text-white">
+                                        <i class="bi bi-person-fill"></i>
+                                    </span>
+                                    <input type="text" id="username" name="username" class="form-control form-control-lg" value="Guest" required>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="avatar" class="form-label fw-bold">Avatar</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-primary text-white">
+                                        <i class="bi bi-image-fill"></i>
+                                    </span>
+                                    <input type="file" id="avatar" name="avatar" class="form-control form-control-lg" accept="image/*" style="display: none;">
+                                    <input type="text" class="form-control form-control-lg" id="avatarFileName" placeholder="No file selected" readonly>
+                                    <button type="button" id="browseButton" class="btn btn-outline-primary">Browse</button>
+                                </div>
+                                <small class="form-text text-muted">Upload a JPG, PNG, or GIF image (max 5MB).</small>
+                            </div>
+
+                            <div class="d-grid gap-2 mt-5">
+                                <button type="submit" class="btn btn-primary btn-lg py-3">
+                                    <i class="bi bi-save me-2"></i> Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .bg-gradient-primary {
+            background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+        }
+
+        .profile-header {
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+        }
+
+        .avatar-container {
+            width: 180px;
+            height: 180px;
+        }
+
+        .upload-btn:hover {
+            transform: scale(1.1);
+            background-color: #375fd9 !important;
+        }
+
+        #profileForm .form-control:focus {
+            border-color: #4e73df;
+            box-shadow: 0 0 0 0.25rem rgba(78, 115, 223, 0.25);
+        }
+
+        #browseButton {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+    </style>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const usernameInput = document.getElementById('username');
+            const avatarInput = document.getElementById('avatar');
+            const avatarFileName = document.getElementById('avatarFileName');
+            const browseButton = document.getElementById('browseButton');
+            const avatarPreview = document.getElementById('avatarPreview');
+            const avatarPlaceholder = document.getElementById('avatarPlaceholder');
+            const placeholderInitial = document.getElementById('placeholderInitial');
+            const successAlert = document.getElementById('successAlert');
+            const errorAlert = document.getElementById('errorAlert');
+            const errorMessage = document.getElementById('errorMessage');
+
+            let storedUsername = localStorage.getItem('username') || 'Guest';
+            let storedAvatarPath = localStorage.getItem('avatarPath') || '';
+
+            usernameInput.value = storedUsername;
+
+            if (storedAvatarPath) {
+                avatarPreview.src = storedAvatarPath;
+                avatarPreview.style.display = 'block';
+                avatarPlaceholder.style.display = 'none';
+            } else {
+                avatarPreview.style.display = 'none';
+                avatarPlaceholder.style.display = 'flex';
+                placeholderInitial.textContent = storedUsername.charAt(0).toUpperCase();
+            }
+
+            browseButton.addEventListener('click', function() {
+                avatarInput.click();
+            });
+
+            document.querySelector('.upload-btn').addEventListener('click', function(e) {
+                e.preventDefault();
+                avatarInput.click();
+            });
+
+            avatarInput.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    const file = this.files[0];
+
+                    if (file.size > 5 * 1024 * 1024) {
+                        errorMessage.textContent = "File size exceeds 5MB limit.";
+                        errorAlert.style.display = 'block';
+                        this.value = '';
+                        avatarFileName.value = '';
+                        return;
+                    }
+
+                    if (!file.type.match('image.*')) {
+                        errorMessage.textContent = "Please select a valid image file.";
+                        errorAlert.style.display = 'block';
+                        this.value = '';
+                        avatarFileName.value = '';
+                        return;
+                    }
+
+                    avatarFileName.value = file.name;
+
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        avatarPlaceholder.style.display = 'none';
+                        avatarPreview.style.display = 'block';
+                        avatarPreview.src = e.target.result;
+                    }
+
+                    reader.onerror = function() {
+                        errorMessage.textContent = "Error reading file.";
+                        errorAlert.style.display = 'block';
+                    }
+
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            document.getElementById('profileForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const newUsername = usernameInput.value.trim();
+
+                if (!newUsername) {
+                    errorMessage.textContent = "Username cannot be empty.";
+                    errorAlert.style.display = 'block';
+                    return;
+                }
+
+                localStorage.setItem('username', newUsername);
+
+                if (avatarInput.files && avatarInput.files[0]) {
+                    const reader = new FileReader();
+
+                    reader.onload = function(e) {
+                        try {
+                            localStorage.setItem('avatarPath', e.target.result);
+
+                            errorAlert.style.display = 'none';
+                            successAlert.style.display = 'block';
+                            setTimeout(() => {
+                                successAlert.style.display = 'none';
+                            }, 3000);
+                        } catch (error) {
+                            errorMessage.textContent = "Error saving image: " + error.message;
+                            errorAlert.style.display = 'block';
+                        }
+                    }
+
+                    reader.onerror = function() {
+                        errorMessage.textContent = "Error reading file.";
+                        errorAlert.style.display = 'block';
+                    }
+
+                    reader.readAsDataURL(avatarInput.files[0]);
+                } else {
+                    errorAlert.style.display = 'none';
+                    successAlert.style.display = 'block';
+                    setTimeout(() => {
+                        successAlert.style.display = 'none';
+                    }, 3000);
+                }
+
+                if (!avatarInput.files || !avatarInput.files[0]) {
+                    if (avatarPreview.style.display === 'none') {
+                        placeholderInitial.textContent = newUsername.charAt(0).toUpperCase();
+                    }
+                }
+            });
+
+            document.querySelectorAll('.btn-close').forEach(button => {
+                button.addEventListener('click', function() {
+                    this.closest('.alert').style.display = 'none';
+                });
+            });
+        });
+    </script>
+{% endblock %}

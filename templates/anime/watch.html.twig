@@ -1,0 +1,560 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Watch Episode {{ episode.numero }} - {{ anime.nom }}{% endblock %}
+
+{% block content %}
+    <div class="container-fluid px-lg-4 py-3">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb bg-transparent p-0 m-0">
+                <li class="breadcrumb-item"><a href="{{ path('app_homepage') }}" class="text-decoration-none"><i class="bi bi-house-door"></i></a></li>
+                <li class="breadcrumb-item"><a href="{{ path('app_animes') }}" class="text-decoration-none">Animes</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('app_anime', {'id': anime.id}) }}" class="text-decoration-none">{{ anime.nom }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Episode {{ episode.numero }}</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4">
+            <!-- Left column - Video player and episode information -->
+            <div class="col-lg-8">
+                <!-- Video Player Card -->
+                <div class="card bg-dark border-0 shadow-sm rounded-3 overflow-hidden mb-4">
+                    <!-- Video player content -->
+                    <div id="videoPlayer" class="position-relative">
+                        <div class="ratio ratio-16x9">
+                            <div class="player-container bg-black d-flex align-items-center justify-content-center">
+                                <iframe id="animeVideo" class="w-100 h-100" src="{{ episode.lien }}" allowfullscreen></iframe>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Card body content -->
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <span class="badge bg-primary">VOSTFR</span>
+                                <span class="badge bg-info">E{{ episode.numero }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Episode Information with tabs -->
+                <div class="card bg-dark border-0 shadow-sm rounded-3 mb-4">
+                    <div class="card-header bg-dark border-bottom border-secondary">
+                        <ul class="nav nav-tabs card-header-tabs border-0" id="episodeTabs" role="tablist">
+                            <li class="nav-item">
+                                <button class="nav-link active text-white" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button" role="tab">Information</button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link text-white" id="comments-tab" data-bs-toggle="tab" data-bs-target="#comments" type="button" role="tab">Comments ({{ commentaires|default([])|length }})</button>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card-body tab-content">
+                        <!-- Info Tab -->
+                        <div class="tab-pane fade show active" id="info" role="tabpanel">
+                            <div class="d-flex justify-content-between mb-3">
+                                <h5>Episode {{ episode.numero }}</h5>
+                            </div>
+                            <p>{{ anime.description }}</p>
+
+                            <div class="d-flex flex-wrap mt-4 pt-3 border-top border-secondary">
+                                <div class="me-4 mb-3">
+                                    <h6 class="text-muted">Categories</h6>
+                                    <p class="mb-0">
+                                        {% if anime.categories is defined and anime.categories|length > 0 %}
+                                            {% for category in anime.categories %}
+                                                <span class="badge bg-primary me-1">{{ category.nom }}</span>
+                                            {% endfor %}
+                                        {% else %}
+                                        {% endif %}
+                                        <span class="badge bg-secondary">Uncategorized</span>
+                                    </p>
+                                </div>
+                                <div class="mb-3">
+                                    <h6 class="text-muted">Status</h6>
+                                    <p class="mb-0">{{ anime.status ?? 'Ongoing' }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Comments Tab -->
+                        <div class="tab-pane fade" id="comments" role="tabpanel">
+                            <!-- Comment Form -->
+                            <div class="mb-4">
+                                <div class="d-flex mb-3">
+                                    <div class="flex-shrink-0">
+                                        <!-- Profile image from localStorage -->
+                                        <div id="commentAvatarPlaceholder" class="avatar bg-primary bg-opacity-25 rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                            <span id="commentPlaceholderInitial" class="text-primary fw-bold"></span>
+                                        </div>
+                                        <img id="commentAvatarPreview" style="display: none; width: 40px; height: 40px; object-fit: cover;" class="rounded-circle" alt="Profile Avatar">
+                                    </div>
+                                    <div class="ms-3 flex-grow-1">
+                                        <form method="post" action="{{ path('app_commentaire_add') }}?animeId={{ anime.id }}" id="commentForm">
+                                            <input type="hidden" name="episode_id" value="{{ episode.id }}">
+                                            <input type="hidden" name="userName" id="userNameField" value="Guest">
+                                            <textarea name="contenue" class="form-control bg-dark text-light border-secondary" rows="2" placeholder="Add a comment..."></textarea>
+                                            <div class="d-flex justify-content-end mt-2">
+                                                <button type="submit" class="btn btn-sm btn-primary">Post Comment</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Comments List -->
+                            <div class="comment-list">
+                                {% if commentaires is defined and commentaires|length > 0 %}
+                                    {% for commentaire in commentaires %}
+                                        <div class="d-flex mb-4 pb-3 {{ not loop.last ? 'border-bottom border-secondary' : '' }}">
+                                            <div class="flex-shrink-0">
+                                                <div class="comment-avatar avatar bg-primary bg-opacity-25 rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" data-username="{{ commentaire.userName }}">
+                                                    <i class="bi bi-person text-primary"></i>
+                                                </div>
+                                            </div>
+                                            <div class="ms-3 flex-grow-1">
+                                                <div class="d-flex align-items-center mb-1">
+                                                    <h6 class="mb-0 me-2">{{ commentaire.userName }}</h6>
+                                                </div>
+                                                <p class="mb-2">{{ commentaire.contenue }}</p>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="text-center py-4">
+                                        <i class="bi bi-chat-left-text fs-3 text-muted"></i>
+                                        <p class="mt-2">No comments yet. Be the first to comment!</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right column - Episodes list and related content -->
+            <div class="col-lg-4">
+                <!-- Episodes List -->
+                <div class="card bg-dark border-0 shadow-sm rounded-3 mb-4">
+                    <div class="card-header bg-dark d-flex justify-content-between align-items-center border-bottom border-secondary">
+                        <h5 class="mb-0">Episodes</h5>
+                    </div>
+                    <div class="p-2">
+                        <div class="input-group input-group-sm mb-2">
+                        <span class="input-group-text bg-dark border-secondary text-light">
+                            <i class="bi bi-search"></i>
+                        </span>
+                            <input type="text" class="form-control form-control-sm bg-dark border-secondary text-light" placeholder="Search episodes...">
+                        </div>
+                    </div>
+                    <div class="episode-list" style="max-height: 400px; overflow-y: auto;">
+                        {% if episodes is defined and episodes|length > 0 %}
+                            {% for ep in episodes %}
+                                <a href="{{ path('app_watch', {'animeId': anime.id, 'episodeId': ep.id}) }}"
+                                   class="episode-item d-flex align-items-center p-2 text-decoration-none text-light
+                                   {{ episode.id == ep.id ? 'bg-primary bg-opacity-25 border-start border-4 border-primary' : 'hover-bg-dark' }}"
+                                   data-episode-id="{{ ep.id }}" data-episode-num="{{ ep.numero }}">
+                                    <div class="episode-number rounded-circle bg-dark d-flex align-items-center justify-content-center flex-shrink-0 me-2" style="width: 32px; height: 32px;">
+                                        {{ ep.numero }}
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <h6 class="mb-0 text-truncate" style="max-width: 180px;">Episode {{ ep.numero }}</h6>
+                                            </div>
+                                            <div class="ms-2">
+                                                {% if ep.watched is defined and ep.watched %}
+                                                    <span class="watched-badge"><i class="bi bi-check-circle-fill text-success"></i></span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-4">
+                                <p class="text-muted">No episodes available</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer text-center bg-dark border-top border-secondary">
+                        <a href="{{ path('app_anime_episodes', {'id': anime.id}) }}" class="btn btn-sm btn-outline-light">Show All Episodes</a>
+                    </div>
+                </div>
+
+                <!-- Related Animes -->
+                <div class="card bg-dark border-0 shadow-sm rounded-3 mb-4">
+                    <div class="card-header bg-dark border-bottom border-secondary">
+                        <h5 class="mb-0">You May Also Like</h5>
+                    </div>
+                    <div class="related-anime-list">
+                        {% if relatedAnimes is defined and relatedAnimes|length > 0 %}
+                            {% for relatedAnime in relatedAnimes %}
+                                <a href="{{ path('app_anime', {'id': relatedAnime.id}) }}" class="related-anime-item d-flex text-decoration-none text-light hover-bg-dark">
+                                    {% if relatedAnime.image_path %}
+                                        <img src="{{ relatedAnime.image_path }}" alt="{{ relatedAnime.nom }}" class="related-img">
+                                    {% else %}
+                                        <div class="related-img bg-secondary d-flex align-items-center justify-content-center">
+                                            <i class="bi bi-image"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div class="related-anime-info">
+                                        <h6 class="related-anime-title">{{ relatedAnime.nom }}</h6>
+
+                                        <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px;">
+                                            {% if relatedAnime.categories is defined and relatedAnime.categories|length > 0 %}
+                                                {% for category in relatedAnime.categories|slice(0, 2) %}
+                                                    <small class="badge bg-secondary" style="font-size: 10px; padding: 3px 6px;">{{ category.nom }}</small>
+                                                {% endfor %}
+                                                {% if relatedAnime.categories|length > 2 %}
+                                                    <small class="badge bg-secondary" style="font-size: 10px; padding: 3px 6px;">+{{ relatedAnime.categories|length - 2 }}</small>
+                                                {% endif %}
+                                            {% endif %}
+                                        </div>
+
+                                        {% if relatedAnime.matchScore is defined %}
+                                            <div class="match-indicator {% if relatedAnime.matchScore >= 80 %}match-high{% elseif relatedAnime.matchScore >= 50 %}match-medium{% else %}match-low{% endif %}">
+                                                <i class="bi bi-stars"></i> {{ relatedAnime.matchScore }}% match
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </a>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-4">
+                                <p class="text-muted">No related anime found</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        #info p {
+            color: #ffffff !important;
+            font-size: 1.1rem;
+            line-height: 1.7;
+            font-weight: 400;
+            text-shadow: 0 1px 1px rgba(0,0,0,0.7);
+        }
+
+        #info h5 {
+            color: #ffffff !important;
+            font-weight: 700;
+            font-size: 1.4rem;
+            margin-bottom: 1.2rem;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+
+        h4 {
+            color: #fff !important;
+            font-weight: 600;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-body p {
+            color: #e6e9ee !important;
+        }
+
+        h6.text-muted {
+            color: #ffffff !important;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .text-muted, p.mb-0 {
+            color: #ffffff !important;
+        }
+
+        .text-muted {
+            color: #d0d4db !important;
+        }
+
+        body {
+            background: #121212 !important;
+        }
+
+        .card {
+            border-radius: 16px !important;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4) !important;
+            background-color: rgba(25, 26, 28, 0.95) !important;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6a11cb, #2575fc) !important;
+            border: none !important;
+            box-shadow: 0 4px 15px rgba(42, 117, 252, 0.35) !important;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #7a21db, #3585fc) !important;
+            transform: translateY(-3px) !important;
+            box-shadow: 0 6px 18px rgba(42, 117, 252, 0.45) !important;
+        }
+
+        .episode-item.bg-primary {
+            background: linear-gradient(90deg, rgba(106, 17, 203, 0.2), rgba(37, 117, 252, 0.05)) !important;
+            border-left: 4px solid #6a11cb !important;
+            box-shadow: 0 0 15px rgba(106, 17, 203, 0.3) !important;
+        }
+
+        .player-container {
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5) !important;
+            border: 1px solid rgba(255,255,255,0.1) !important;
+            transition: all 0.3s ease;
+        }
+
+        .player-container:hover {
+            transform: scale(1.01);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.6) !important;
+        }
+
+        .comment-list .avatar {
+            background: linear-gradient(135deg, #6a11cb, #2575fc) !important;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .badge.bg-primary {
+            background: linear-gradient(135deg, #6a11cb, #2575fc) !important;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .nav-tabs .nav-link.active {
+            border-bottom: 2px solid #6a11cb !important;
+            background: linear-gradient(90deg, rgba(106, 17, 203, 0.1), transparent) !important;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px !important;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(to bottom, #6a11cb, #2575fc) !important;
+            border-radius: 4px !important;
+        }
+
+        textarea.form-control, input.form-control {
+            background-color: rgba(42, 45, 49, 0.8) !important;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.1) !important;
+        }
+
+        textarea.form-control:focus, input.form-control:focus {
+            background-color: rgba(42, 45, 49, 0.9) !important;
+            border-color: #6a11cb !important;
+            box-shadow: 0 0 0 0.25rem rgba(106, 17, 203, 0.25) !important;
+        }
+
+        .related-anime-item {
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 10px !important;
+            transition: all 0.2s ease;
+            display: flex !important;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .related-anime-item:hover {
+            background-color: rgba(255,255,255,0.05) !important;
+            transform: translateX(3px);
+        }
+
+        .related-anime-item img {
+            width: 60px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .related-anime-info {
+            flex: 1;
+        }
+
+        .related-anime-title {
+            color: #4dabf7 !important;
+            font-weight: 500;
+            font-size: 1rem;
+            margin-bottom: 5px;
+            transition: color 0.2s;
+        }
+
+        .related-anime-item:hover .related-anime-title {
+            color: #228be6 !important;
+        }
+
+        .match-indicator {
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 3px;
+        }
+
+        .match-indicator i {
+            font-size: 0.8rem;
+        }
+
+        .match-high {
+            color: #40c057 !important;
+        }
+
+        .match-medium {
+            color: #fab005 !important;
+        }
+
+        .match-low {
+            color: #ff922b !important;
+        }
+    </style>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const storedUsername = localStorage.getItem('username') || 'Guest';
+            const storedAvatarPath = localStorage.getItem('avatarPath') || '';
+            const userNameField = document.getElementById('userNameField');
+            const commentAvatarPlaceholder = document.getElementById('commentAvatarPlaceholder');
+            const commentPlaceholderInitial = document.getElementById('commentPlaceholderInitial');
+            const commentAvatarPreview = document.getElementById('commentAvatarPreview');
+
+            if (userNameField) {
+                userNameField.value = storedUsername;
+            }
+
+            if (storedAvatarPath) {
+                commentAvatarPreview.src = storedAvatarPath;
+                commentAvatarPreview.style.display = 'block';
+                commentAvatarPlaceholder.style.display = 'none';
+            } else {
+                commentAvatarPreview.style.display = 'none';
+                commentAvatarPlaceholder.style.display = 'flex';
+                commentPlaceholderInitial.textContent = storedUsername.charAt(0).toUpperCase();
+            }
+
+            document.querySelectorAll('.comment-avatar').forEach(avatar => {
+                const commentUsername = avatar.dataset.username;
+                if (commentUsername === storedUsername && storedAvatarPath) {
+                    avatar.innerHTML = '';
+                    const img = document.createElement('img');
+                    img.src = storedAvatarPath;
+                    img.style.width = '100%';
+                    img.style.height = '100%';
+                    img.style.objectFit = 'cover';
+                    img.style.borderRadius = '50%';
+                    avatar.appendChild(img);
+                } else if (commentUsername === storedUsername) {
+                    avatar.innerHTML = '';
+                    const initial = document.createElement('span');
+                    initial.textContent = commentUsername.charAt(0).toUpperCase();
+                    initial.className = 'text-primary fw-bold';
+                    avatar.appendChild(initial);
+                }
+            });
+
+            const commentForm = document.getElementById('commentForm');
+            if (commentForm) {
+                commentForm.addEventListener('submit', function() {
+                    userNameField.value = storedUsername;
+                });
+            }
+
+            const animeId = '{{ anime.id }}';
+            const episodeId = '{{ episode.id }}';
+            const episodeNum = '{{ episode.numero }}';
+
+            let watchHistory = JSON.parse(localStorage.getItem('animeWatchHistory') || '{}');
+
+            watchHistory[animeId] = {
+                lastEpisodeId: episodeId,
+                lastEpisodeNum: episodeNum,
+                lastWatched: new Date().toISOString(),
+                animeName: '{{ anime.nom }}',
+                animeImage: '{{ anime.image_path|default("") }}'
+            };
+
+            localStorage.setItem('animeWatchHistory', JSON.stringify(watchHistory));
+
+            if (watchHistory[animeId] && watchHistory[animeId].lastEpisodeId !== episodeId) {
+                const lastWatchedEpisodeId = watchHistory[animeId].lastEpisodeId;
+                const episodeItems = document.querySelectorAll('.episode-item');
+
+                episodeItems.forEach(item => {
+                    if (item.dataset.episodeId === lastWatchedEpisodeId) {
+                        item.classList.add('last-watched-episode');
+                    }
+                });
+            }
+
+            const videoPlayer = document.getElementById('videoPlayer');
+            const video = document.getElementById('animeVideo');
+
+            if (video) {
+                video.addEventListener('timeupdate', function() {
+                    if (video.currentTime / video.duration > 0.8 && !this.dataset.watched) {
+                        this.dataset.watched = 'true';
+
+                        fetch('{{ path('app_episode_watched', {'id': episode.id}) }}', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            }
+                        });
+
+                        const episodeItems = document.querySelectorAll('.episode-item');
+                        episodeItems.forEach(item => {
+                            if (item.href.includes('/watch/{{ anime.id }}/{{ episode.id }}')) {
+                                if (!item.querySelector('.watched-badge')) {
+                                    const badgeContainer = item.querySelector('.ms-2');
+                                    const badge = document.createElement('span');
+                                    badge.className = 'watched-badge';
+                                    badge.innerHTML = '<i class="bi bi-check-circle-fill text-success"></i>';
+                                    badgeContainer.appendChild(badge);
+                                }
+                            }
+                        });
+                    }
+                });
+            }
+
+            if (watchHistory[animeId] && watchHistory[animeId].lastEpisodeId !== episodeId) {
+                const lastWatchedEpisodeId = watchHistory[animeId].lastEpisodeId;
+                const episodeItems = document.querySelectorAll('.episode-item');
+
+                episodeItems.forEach(item => {
+                    if (item.dataset.episodeId === lastWatchedEpisodeId) {
+                        item.classList.add('last-watched-episode');
+                    }
+                });
+            }
+
+            const searchInput = document.querySelector('.input-group-sm input');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase();
+                    const episodeItems = document.querySelectorAll('.episode-item');
+
+                    episodeItems.forEach(item => {
+                        const episodeNum = item.dataset.episodeNum;
+                        if (episodeNum.includes(searchTerm) || `episode ${episodeNum}`.includes(searchTerm)) {
+                            item.style.display = '';
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+                });
+            }
+        });
+    </script>
+{% endblock %}

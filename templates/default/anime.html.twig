@@ -1,0 +1,267 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ anime.nom }}{% endblock %}
+
+{% block javascripts %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const favorites = JSON.parse(localStorage.getItem('favoriteAnimes')) || [];
+            const animeId = {{ anime.id }};
+            const isFavorite = favorites.some(anime => anime.id === animeId);
+
+            if (isFavorite) {
+                document.getElementById('favoriteIcon').classList.replace('bi-heart', 'bi-heart-fill');
+                document.getElementById('favoriteText').textContent = 'Remove from Favorites';
+                document.getElementById('favoriteButton').classList.replace('btn-outline-light', 'btn-light');
+            }
+        });
+
+        function toggleFavorite(id, name, image, rating) {
+            const favorites = JSON.parse(localStorage.getItem('favoriteAnimes')) || [];
+            const favoriteIndex = favorites.findIndex(anime => anime.id === id);
+            let action = 'add';
+
+            if (favoriteIndex === -1) {
+                favorites.push({
+                    id: id,
+                    nom: name,
+                    image: image,
+                    note: rating,
+                    categories: [
+                        {% if anime.categories is defined and anime.categories|length > 0 %}
+                        {% for category in anime.categories %}
+                        {id: {{ category.id }}, nom: "{{ category.nom }}"},
+                        {% endfor %}
+                        {% endif %}
+                    ]
+                });
+                document.getElementById('favoriteIcon').classList.replace('bi-heart', 'bi-heart-fill');
+                document.getElementById('favoriteText').textContent = 'Remove from Favorites';
+                document.getElementById('favoriteButton').classList.replace('btn-outline-light', 'btn-light');
+
+                const statusAlert = document.createElement('div');
+                statusAlert.className = 'alert alert-info mt-3';
+                statusAlert.id = 'scrapingStatus';
+                statusAlert.innerHTML = '<i class="bi bi-hourglass"></i> Downloading episodes... This may take a while.';
+                document.getElementById('favoriteButton').parentNode.appendChild(statusAlert);
+
+                action = 'add';
+            } else {
+                favorites.splice(favoriteIndex, 1);
+                document.getElementById('favoriteIcon').classList.replace('bi-heart-fill', 'bi-heart');
+                document.getElementById('favoriteText').textContent = 'Add to Favorites';
+                document.getElementById('favoriteButton').classList.replace('btn-light', 'btn-outline-light');
+
+                const statusAlert = document.getElementById('scrapingStatus');
+                if (statusAlert) statusAlert.remove();
+
+                action = 'remove';
+            }
+
+            localStorage.setItem('favoriteAnimes', JSON.stringify(favorites));
+
+            fetch(`/api/anime/${id}/favorite`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ action: action })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.processId && action === 'add') {
+                        const statusInterval = setInterval(() => {
+                            fetch(`/api/scrape/status/${data.processId}`)
+                                .then(resp => resp.json())
+                                .then(statusData => {
+                                    if (!statusData.running) {
+                                        clearInterval(statusInterval);
+                                        const statusAlert = document.getElementById('scrapingStatus');
+                                        if (statusAlert) {
+                                            statusAlert.className = 'alert alert-success mt-3';
+                                            statusAlert.innerHTML = '<i class="bi bi-check-circle"></i> Episodes downloaded successfully!';
+                                            setTimeout(() => {
+                                                statusAlert.remove();
+                                            }, 5000);
+                                        }
+                                    }
+                                });
+                        }, 5000);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    const statusAlert = document.getElementById('scrapingStatus');
+                    if (statusAlert) {
+                        statusAlert.className = 'alert alert-danger mt-3';
+                        statusAlert.textContent = 'Error downloading episodes. Please try again.';
+                    }
+                });
+        }
+    </script>
+{% endblock %}
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .card-title.text-truncate {
+            color: #4dabf7;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+
+        .small.text-muted {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #ffc107 !important;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 5px;
+            margin-bottom: 8px;
+        }
+
+        .small.text-muted i {
+            color: #ffc107;
+        }
+
+        .match-indicator {
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 3px;
+        }
+
+        .match-indicator i {
+            font-size: 0.8rem;
+        }
+
+        .match-high {
+            color: #40c057 !important;
+        }
+
+        .match-medium {
+            color: #fab005 !important;
+        }
+
+        .match-low {
+            color: #ff922b !important;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="container py-5">
+        <div class="row">
+            <!-- Anime Image -->
+            <div class="col-md-4 mb-4 mb-md-0">
+                {% if anime.image_path %}
+                    <img src="{{ anime.image_path }}" alt="{{ anime.nom }}" class="img-fluid rounded shadow">
+                {% else %}
+                    <div class="bg-secondary text-white d-flex align-items-center justify-content-center rounded shadow" style="height: 400px;">
+                        <i class="bi bi-image fs-1"></i>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Anime Details -->
+            <div class="col-md-8">
+                <h1 class="display-5 mb-3">{{ anime.nom }}</h1>
+
+                <div class="d-flex align-items-center mb-3">
+                    <div class="ms-3">
+                        {% if anime.nbEpisode is defined %}
+                            <span class="badge bg-primary">{{ anime.nbEpisode }} episodes</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Categories Display -->
+                <div class="mb-3">
+                    {% if anime.categories is defined and anime.categories|length > 0 %}
+                        {% for category in anime.categories %}
+                            <span class="badge bg-secondary me-1">
+                                {{ category.nom }}
+                            </span>
+                        {% endfor %}
+                    {% else %}
+                        <span class="badge bg-secondary">Uncategorized</span>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <h4 class="mb-2">Description</h4>
+                    <p class="lead">{{ anime.description }}</p>
+                </div>
+
+                <div class="d-flex gap-2">
+                    {% if episodes is defined and episodes|length > 0 %}
+                        <a href="{{ path('app_watch', {'animeId': anime.id, 'episodeId': episodes[0].id}) }}" class="btn btn-primary me-2">
+                            <i class="bi bi-play-fill"></i> Watch Now
+                        </a>
+                    {% else %}
+                        <button class="btn btn-primary me-2" disabled title="No episodes available">
+                            <i class="bi bi-play-fill"></i> Watch Now
+                        </button>
+                    {% endif %}
+                    <button id="favoriteButton" class="btn btn-outline-light" onclick="toggleFavorite({{ anime.id }}, '{{ anime.nom }}', '{{ anime.image_path }}', '{{ anime.note|default(0) }}')">
+                        <i class="bi bi-heart" id="favoriteIcon"></i> <span id="favoriteText">Add to Favorites</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-5">
+            <h3 class="mb-4">You May Also Like</h3>
+            <div class="row g-4">
+                {% for relatedAnime in relatedAnimes %}
+                    <div class="col-6 col-md-3">
+                        <div class="card h-100 shadow-sm">
+                            {% if relatedAnime.image_path %}
+                                <img src="{{ relatedAnime.image_path }}" alt="{{ relatedAnime.nom }}" class="card-img-top" style="height: 180px; object-fit: cover;">
+                            {% else %}
+                                <div class="card-img-top bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 180px;">
+                                    <i class="bi bi-image fs-1"></i>
+                                </div>
+                            {% endif %}
+                            <div class="card-body">
+                                <h5 class="card-title text-truncate">{{ relatedAnime.nom }}</h5>
+
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px;">
+                                    {% if relatedAnime.categories is defined and relatedAnime.categories|length > 0 %}
+                                        {% for category in relatedAnime.categories|slice(0, 2) %}
+                                            <small class="badge bg-secondary" style="font-size: 10px; padding: 3px 6px;">{{ category.nom }}</small>
+                                        {% endfor %}
+                                        {% if relatedAnime.categories|length > 2 %}
+                                            <small class="badge bg-secondary" style="font-size: 10px; padding: 3px 6px;">+{{ relatedAnime.categories|length - 2 }}</small>
+                                        {% endif %}
+                                    {% else %}
+                                        <small class="badge bg-secondary" style="font-size: 10px; padding: 3px 6px;">Uncategorized</small>
+                                    {% endif %}
+                                </div>
+
+                                {% if relatedAnime.matchScore is defined %}
+                                    <div class="small text-muted match-indicator {% if relatedAnime.matchScore >= 80 %}match-high{% elseif relatedAnime.matchScore >= 50 %}match-medium{% else %}match-low{% endif %}">
+                                        <i class="bi bi-stars"></i> {{ relatedAnime.matchScore }}% match
+                                    </div>
+                                {% endif %}
+
+                                {% if relatedAnime.note is defined and relatedAnime.note %}
+                                    <div class="text-warning">
+                                        <i class="bi bi-star-fill"></i>
+                                        <span>{{ relatedAnime.note|number_format(1) }}</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="card-footer bg-transparent border-0">
+                                <a href="{{ path('app_anime', {'id': relatedAnime.id}) }}" class="btn btn-primary btn-sm w-100">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

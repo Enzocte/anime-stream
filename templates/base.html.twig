@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Anime Stream{% endblock %}</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+
+    {% block stylesheets %}
+        <!-- Bootstrap CSS -->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+        <!-- Google Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+        <!-- Animate.css -->
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+        <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+        <style>
+            :root {
+                --primary: #6a11cb;
+                --primary-gradient: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+                --secondary: #2c3e50;
+                --dark-bg: #121212;
+                --darker-bg: #0a0a0a;
+                --accent: #ff9966;
+                --text-light: #f8f9fa;
+                --text-muted: #a0aec0;
+                --card-bg: rgba(25, 26, 28, 0.95);
+                --navbar-height: 70px;
+            }
+
+            body {
+                font-family: 'Poppins', sans-serif;
+                background-color: var(--dark-bg);
+                color: var(--text-light);
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                overflow-x: hidden;
+                background-image:
+                        radial-gradient(circle at 25% 25%, rgba(106, 17, 203, 0.05) 0%, transparent 50%),
+                        radial-gradient(circle at 75% 75%, rgba(37, 117, 252, 0.05) 0%, transparent 50%);
+            }
+
+            h1, h2, h3, h4, h5, h6 {
+                font-family: 'Montserrat', sans-serif;
+                font-weight: 700;
+            }
+
+            .navbar {
+                background: rgba(10, 10, 10, 0.95);
+                backdrop-filter: blur(10px);
+                box-shadow: 0 2px 20px rgba(0, 0, 0, 0.2);
+                padding: 0.8rem 1rem;
+                transition: all 0.3s ease;
+                height: var(--navbar-height);
+                z-index: 1000;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            }
+
+            .navbar-brand {
+                font-weight: 700;
+                font-size: 1.5rem;
+                position: relative;
+                background: var(--primary-gradient);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                transition: all 0.3s ease;
+            }
+
+            .navbar-brand:hover {
+                transform: scale(1.05);
+            }
+
+            .nav-link {
+                position: relative;
+                margin: 0 0.5rem;
+                font-weight: 500;
+                transition: all 0.3s;
+                padding: 0.5rem 0.75rem !important;
+                border-radius: 8px;
+            }
+
+            .nav-link:after {
+                content: '';
+                position: absolute;
+                width: 0;
+                height: 2px;
+                bottom: 0;
+                left: 0;
+                background: var(--primary-gradient);
+                transition: width 0.3s ease;
+            }
+
+            .nav-link:hover:after {
+                width: 100%;
+            }
+
+            .nav-link:hover {
+                color: white !important;
+                background-color: rgba(255, 255, 255, 0.05);
+            }
+
+            .btn-outline-light {
+                border-width: 2px;
+                border-radius: 8px;
+                font-weight: 500;
+                padding: 0.4rem 1rem;
+                box-shadow: 0 0 15px rgba(255, 255, 255, 0.05);
+                transition: all 0.3s ease;
+            }
+
+            .btn-outline-light:hover {
+                background: var(--primary-gradient);
+                border-color: transparent;
+                transform: translateY(-2px);
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            }
+
+            main {
+                flex: 1;
+                padding-top: var(--navbar-height);
+                margin-bottom: 3rem;
+            }
+
+            .footer {
+                background-color: var(--darker-bg);
+                color: var(--text-light);
+                padding: 4rem 0 2rem;
+                border-top: 1px solid rgba(255, 255, 255, 0.05);
+                position: relative;
+            }
+
+            .footer h5 {
+                font-weight: 600;
+                margin-bottom: 1.5rem;
+                color: white;
+                position: relative;
+                display: inline-block;
+                padding-bottom: 8px;
+            }
+
+            .footer h5:after {
+                content: '';
+                position: absolute;
+                width: 50%;
+                height: 3px;
+                background: var(--primary-gradient);
+                bottom: 0;
+                left: 0;
+                border-radius: 2px;
+            }
+
+            .footer a {
+                transition: all 0.3s ease;
+                display: inline-block;
+            }
+
+            .footer a:hover {
+                transform: translateY(-3px);
+                color: var(--accent) !important;
+            }
+
+            .footer p {
+                color: var(--text-muted);
+                line-height: 1.7;
+            }
+
+            .footer-links {
+                list-style: none;
+                padding-left: 0;
+            }
+
+            .footer-links li {
+                margin-bottom: 0.75rem;
+            }
+
+            .footer-links a {
+                color: var(--text-muted);
+                text-decoration: none;
+                transition: all 0.3s ease;
+            }
+
+            .footer-links a:hover {
+                color: white;
+                padding-left: 5px;
+            }
+
+            .social-icon {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.1);
+                color: white;
+                transition: all 0.3s ease;
+                margin-right: 10px;
+            }
+
+            .social-icon:hover {
+                background: var(--primary-gradient);
+                transform: translateY(-3px);
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            }
+
+            ::-webkit-scrollbar {
+                width: 8px;
+            }
+
+            ::-webkit-scrollbar-track {
+                background: var(--darker-bg);
+            }
+
+            ::-webkit-scrollbar-thumb {
+                background: linear-gradient(to bottom, var(--primary), #2575fc);
+                border-radius: 4px;
+            }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: linear-gradient(to bottom, #5a01bb, #1565ec);
+            }
+
+            .container-narrow {
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+
+            .card {
+                background-color: var(--card-bg);
+                border-radius: 12px;
+                overflow: hidden;
+                border: 1px solid rgba(255, 255, 255, 0.05);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                transition: all 0.3s ease;
+            }
+
+            .card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            }
+
+            .btn-primary {
+                background: var(--primary-gradient);
+                border: none;
+                font-weight: 500;
+                box-shadow: 0 4px 15px rgba(106, 17, 203, 0.4);
+                transition: all 0.3s ease;
+            }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(106, 17, 203, 0.5);
+            }
+
+            .wave-separator {
+                position: absolute;
+                top: -70px;
+                left: 0;
+                width: 100%;
+                overflow: hidden;
+                line-height: 0;
+            }
+
+            .wave-separator svg {
+                position: relative;
+                display: block;
+                width: calc(100% + 1.3px);
+                height: 70px;
+            }
+
+            .wave-separator .shape-fill {
+                fill: var(--darker-bg);
+            }
+
+            .dropdown-menu {
+                background-color: rgba(18, 18, 18, 0.95);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.05);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                border-radius: 12px;
+                padding: 1rem;
+                min-width: 200px;
+            }
+
+            .dropdown-item {
+                color: var(--text-light);
+                padding: 0.6rem 1rem;
+                border-radius: 8px;
+                transition: all 0.2s ease;
+            }
+
+            .dropdown-item:hover, .dropdown-item:focus {
+                color: white;
+                background-color: rgba(106, 17, 203, 0.1);
+            }
+
+            .dropdown-divider {
+                border-color: rgba(255, 255, 255, 0.05);
+            }
+        </style>
+    {% endblock %}
+
+    {% block javascripts %}
+        <!-- Bootstrap JS -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script>
+        {% block importmap %}{{ importmap('app') }}{% endblock %}
+    {% endblock %}
+</head>
+<body>
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="{{ path('app_homepage') }}">
+            <i class="bi bi-play-circle-fill me-2"></i>AnimeStream
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ path('app_homepage') }}">
+                        <i class="bi bi-house-door me-1"></i> Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ path('app_animes') }}">
+                        <i class="bi bi-collection-play me-1"></i> Animes
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ path('app_myList') }}">
+                        <i class="bi bi-bookmark-heart me-1"></i> My List
+                    </a>
+                </li>
+            </ul>
+            <ul class="navbar-nav ms-3">
+                <li class="nav-item">
+                    <a class="btn btn-outline-light" href="{{ path('app_profile') }}">
+                        <i class="bi bi-person-circle me-1"></i> Profile
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<main>
+    {% block hero %}{% endblock %}
+    {% block body %}{% endblock %}
+    <div class="container mt-4">
+        {% block content %}{% endblock %}
+    </div>
+</main>
+
+<!-- Footer -->
+<footer class="footer text-center text-md-start position-relative">
+    <div class="wave-separator">
+        <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" class="shape-fill"></path>
+        </svg>
+    </div>
+    <div class="container">
+        <div class="row gy-4">
+            <div class="col-lg-4 col-md-6 mb-4 mb-md-0">
+                <h5 class="text-uppercase">AnimeStream</h5>
+                <p class="mb-4">Your favorite place for watching anime online with the best experience and largest collection of series.</p>
+                <div class="d-flex mt-4">
+                    <a href="https://www.instagram.com/enzo.cte/" class="social-icon">
+                        <i class="bi bi-instagram"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-2 col-md-6 mb-4 mb-md-0">
+                <h5>Explore</h5>
+                <ul class="footer-links">
+                    <li><a href="{{ path('app_homepage') }}">Home</a></li>
+                    <li><a href="{{ path('app_animes') }}">Anime List</a></li>
+                    <li><a href="{{ path('app_myList') }}">My List</a></li>
+                </ul>
+            </div>
+
+            <div class="col-lg-2 col-md-6 mb-4 mb-md-0">
+                <h5>Account</h5>
+                <ul class="footer-links">
+                    <li><a href="{{ path('app_profile') }}">My Profile</a></li>
+                </ul>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <h5>Newsletter</h5>
+                <p>Subscribe to get updates on new anime releases and features.</p>
+                <form class="mt-3">
+                    <div class="input-group mb-3">
+                        <input type="email" class="form-control bg-dark border-dark text-light" placeholder="Your email" aria-label="Your email">
+                        <button class="btn btn-primary" type="button">Subscribe</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="text-center p-3 mt-4 border-top border-secondary pt-4">
+            <p>&copy; {{ french_date }} AnimeStream. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const currentLocation = location.pathname;
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        navLinks.forEach(link => {
+            const linkPath = link.getAttribute('href');
+            if (currentLocation === linkPath) {
+                link.classList.add('active');
+                link.setAttribute('aria-current', 'page');
+            }
+        });
+
+        const navbar = document.querySelector('.navbar');
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 50) {
+                navbar.style.padding = '0.5rem 1rem';
+                navbar.style.boxShadow = '0 5px 20px rgba(0, 0, 0, 0.3)';
+            } else {
+                navbar.style.padding = '0.8rem 1rem';
+                navbar.style.boxShadow = '0 2px 20px rgba(0, 0, 0, 0.2)';
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

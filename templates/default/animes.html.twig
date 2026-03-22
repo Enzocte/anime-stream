@@ -1,0 +1,740 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Explore Anime Collection{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .explore-hero {
+            height: 40vh;
+            min-height: 300px;
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 3rem;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+            background-size: cover;
+            background-position: center;
+        }
+
+        .explore-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.6) 60%, rgba(0,0,0,0.3) 100%);
+            z-index: 1;
+        }
+
+        .explore-hero-content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 3rem;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .explore-hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 15px rgba(0,0,0,0.6);
+            background: linear-gradient(135deg, #fff 0%, #e0e0e0 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .explore-hero p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            color: rgba(255,255,255,0.9);
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            margin-bottom: 1.5rem;
+        }
+
+        .search-filter-container {
+            background: rgba(30, 30, 40, 0.4);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.05);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .search-form .form-control {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            padding: 0.8rem 1.2rem;
+            border-radius: 8px 0 0 8px;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .search-form .form-control:focus {
+            background: rgba(255,255,255,0.12);
+            box-shadow: 0 0 0 3px rgba(106, 17, 203, 0.2);
+            border-color: rgba(106, 17, 203, 0.5);
+        }
+
+        .search-form .form-control::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+
+        .search-form .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 0 8px 8px 0;
+            transition: all 0.3s ease;
+        }
+
+        .sort-dropdown .btn-outline-secondary {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            border-radius: 8px;
+            padding: 0.8rem 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .sort-dropdown .btn-outline-secondary:hover,
+        .sort-dropdown .btn-outline-secondary:focus {
+            background: rgba(255,255,255,0.15);
+            border-color: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .dropdown-menu {
+            background: rgba(30, 30, 40, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            overflow: hidden;
+            padding: 0.5rem;
+        }
+
+        .dropdown-item {
+            color: white;
+            border-radius: 8px;
+            padding: 0.7rem 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(106, 17, 203, 0.2);
+            color: white;
+        }
+
+        .filter-section {
+            margin-bottom: 2rem;
+        }
+
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .filter-header h4 {
+            font-weight: 600;
+            margin: 0;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        #toggleCategoryFilter {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        #categoryFilterContainer.collapsed .filter-actions {
+            opacity: 1;
+            position: absolute;
+            bottom: -50px;
+            left: 0;
+            right: 0;
+            z-index: 10;
+        }
+
+        #toggleCategoryFilter:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+        }
+
+        #categoryFilterContainer {
+            max-height: 500px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #categoryFilterContainer h5 {
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            position: relative;
+            display: inline-block;
+            padding-bottom: 0.5rem;
+        }
+
+        #categoryFilterContainer h5::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50%;
+            height: 3px;
+            background: var(--primary-gradient);
+            border-radius: 3px;
+        }
+
+        #categoryFilterContainer.collapsed {
+            max-height: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+            margin-bottom: 0;
+            border-width: 0;
+            opacity: 0;
+        }
+
+        .category-tags {
+            margin-bottom: 1.5rem;
+        }
+
+        .category-tag label {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            font-size: 0.9rem;
+            padding: 0.5rem 1.2rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .category-tag label:hover {
+            background: rgba(255,255,255,0.12);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-check:checked + label {
+            background: var(--primary-gradient) !important;
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.3);
+        }
+
+        .filter-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .filter-actions .btn-primary {
+            background: var(--primary-gradient);
+            border: none;
+            font-weight: 500;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-actions .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(106, 17, 203, 0.3);
+        }
+
+        .filter-actions .btn-outline-danger {
+            background: rgba(255,73,73,0.1);
+            border: 1px solid rgba(255,73,73,0.3);
+            color: rgba(255,73,73,0.9);
+            font-weight: 500;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-actions .btn-outline-danger:hover {
+            background: rgba(255,73,73,0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(255,73,73,0.2);
+        }
+
+        .animes-section h2 {
+            margin-bottom: 2rem;
+            font-weight: 700;
+            position: relative;
+            display: inline-block;
+            padding-bottom: 0.5rem;
+        }
+
+        .animes-section h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50%;
+            height: 4px;
+            background: var(--primary-gradient);
+            border-radius: 4px;
+        }
+
+        .anime-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .anime-card {
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.4s ease;
+            position: relative;
+            height: 100%;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .anime-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+        }
+
+        .anime-card .card-img-top {
+            height: 280px;
+            object-fit: cover;
+            transition: all 0.5s ease;
+        }
+
+        .anime-card:hover .card-img-top {
+            transform: scale(1.05);
+        }
+
+        .anime-card .card-body {
+            padding: 1.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .anime-card .card-title {
+            font-weight: 700;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .anime-card:hover .card-title {
+            color: var(--accent);
+        }
+
+        .anime-card .categories {
+            margin-bottom: 1.2rem;
+        }
+
+        .anime-card .badge {
+            font-weight: 500;
+            padding: 0.45rem 0.75rem;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .anime-card .badge.bg-primary {
+            background: linear-gradient(135deg, #6a11cb, #2575fc) !important;
+        }
+
+        .anime-card .badge.bg-secondary {
+            background: linear-gradient(135deg, #4b6cb7, #182848) !important;
+        }
+
+        .anime-card .card-footer {
+            padding: 0 1.5rem 1.5rem;
+            background: transparent;
+            border: none;
+        }
+
+        .anime-card .btn-primary {
+            width: 100%;
+            background: var(--primary-gradient);
+            border: none;
+            font-weight: 500;
+            padding: 0.7rem 0;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(106, 17, 203, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .anime-card .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(106, 17, 203, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 5rem 0;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: rgba(255,255,255,0.2);
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        .empty-state p {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.6);
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .pagination-container {
+            margin-top: 4rem;
+            margin-bottom: 2rem;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .pagination .page-item .page-link {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            border-radius: 8px;
+            padding: 0.6rem 1rem;
+            min-width: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .pagination .page-item .page-link:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .pagination .page-item.active .page-link {
+            background: var(--primary-gradient);
+            border-color: transparent;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.3);
+        }
+
+        .pagination .page-item.disabled .page-link {
+            background: rgba(255,255,255,0.05);
+            color: rgba(255,255,255,0.3);
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 768px) {
+            .explore-hero {
+                height: 35vh;
+            }
+
+            .explore-hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .explore-hero-content {
+                padding: 2rem;
+            }
+
+            .search-filter-container {
+                padding: 1.5rem;
+            }
+
+            .anime-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 1rem;
+            }
+
+            .anime-card .card-img-top {
+                height: 220px;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="container py-5">
+        <!-- Hero Section -->
+        {% if animes is not empty %}
+            <div class="explore-hero" style="background-image: url('{{ animeHero.image_path }}');">
+                <div class="explore-hero-content">
+                    <h1>Explore Anime</h1>
+                    <p>Discover the best anime series and movies in our curated collection. Filter by category or search for your favorites.</p>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Search and Filter Container -->
+        <div class="search-filter-container">
+            <div class="row mb-4">
+                <div class="col-md-7">
+                    <form class="search-form d-flex" method="get" action="{{ path('app_animes') }}">
+                        <div class="input-group">
+                            <input type="text" name="search" class="form-control" placeholder="Search anime by title or description..." value="{{ app.request.query.get('search') }}">
+                            <button class="btn btn-primary" type="submit">
+                                <i class="bi bi-search me-1"></i> Search
+                            </button>
+                        </div>
+
+                        {% if selectedCategories is defined and selectedCategories|length > 0 %}
+                            {% for catId in selectedCategories %}
+                                <input type="hidden" name="categories[]" value="{{ catId }}">
+                            {% endfor %}
+                        {% endif %}
+                    </form>
+                </div>
+
+                <div class="col-md-5 text-md-end mt-3 mt-md-0">
+                    <div class="sort-dropdown d-inline-block">
+                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="sortDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-sort-alpha-down me-1"></i> Sort: {{ app.request.query.get('sort') == 'desc' ? 'Z-A' : 'A-Z' }}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="sortDropdown">
+                            <li><a class="dropdown-item" href="{{ path('app_animes', app.request.query|merge({'sort': 'asc'})) }}"><i class="bi bi-sort-alpha-down me-2"></i> A-Z</a></li>
+                            <li><a class="dropdown-item" href="{{ path('app_animes', app.request.query|merge({'sort': 'desc'})) }}"><i class="bi bi-sort-alpha-up me-2"></i> Z-A</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <div class="filter-header">
+                    <h4><i class="bi bi-funnel me-2"></i>Filter Anime</h4>
+                    <button id="toggleCategoryFilter" class="btn btn-sm">
+                        <i class="bi bi-sliders me-1"></i> <span id="toggleText">Hide Filters</span>
+                    </button>
+                </div>
+
+                <!-- Category filter -->
+                <div id="categoryFilterContainer">
+                    <h5>Categories</h5>
+                    <form id="categoryFilterForm" method="get" action="{{ path('app_animes') }}">
+                        {% if app.request.query.get('search') %}
+                            <input type="hidden" name="search" value="{{ app.request.query.get('search') }}">
+                        {% endif %}
+                        <input type="hidden" name="sort" value="{{ app.request.query.get('sort') }}">
+
+                        <div class="category-tags d-flex flex-wrap gap-2 mb-3">
+                            {% for category in categories %}
+                                <div class="category-tag">
+                                    <input type="checkbox" class="btn-check" id="category{{ category.id }}"
+                                           name="categories[]" value="{{ category.id }}"
+                                           {% if selectedCategories is defined and category.id in selectedCategories %}checked{% endif %}
+                                           autocomplete="off">
+                                    <label class="btn btn-sm rounded-pill"
+                                           for="category{{ category.id }}">
+                                        {{ category.nom }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="filter-actions">
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <i class="bi bi-funnel-fill me-1"></i> Apply Filters
+                            </button>
+                            {% if selectedCategories is defined and selectedCategories|length > 0 %}
+                                <a href="{{ path('app_animes', {'sort': app.request.query.get('sort')}) }}" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-x-circle me-1"></i> Clear filters
+                                </a>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Animes Grid -->
+        <section class="animes-section">
+            <h2>Featured Anime</h2>
+
+            {% if paginatedAnimes is not empty %}
+                <div class="anime-grid">
+                    {% for anime in paginatedAnimes %}
+                        <div class="anime-card">
+                            <div class="position-relative overflow-hidden">
+                                {% if anime.image_path %}
+                                    <img src="{{ anime.image_path }}" alt="{{ anime.nom }}" class="card-img-top">
+                                {% else %}
+                                    <div class="card-img-top bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 280px;">
+                                        <i class="bi bi-image fs-1"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title text-truncate">{{ anime.nom }}</h5>
+                                <div class="categories">
+                                    {% if anime.categories is defined and anime.categories|length > 0 %}
+                                        {% for category in anime.categories|slice(0, 2) %}
+                                            <span class="badge bg-primary">{{ category.nom }}</span>
+                                        {% endfor %}
+                                        {% if anime.categories|length > 2 %}
+                                            <span class="badge bg-secondary">+{{ anime.categories|length - 2 }}</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="badge bg-secondary">Uncategorized</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <a href="{{ path('app_anime', {'id': anime.id}) }}" class="btn btn-primary">View Details</a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-search"></i>
+                    <p>No animes found matching your criteria. Try adjusting your filters or search terms.</p>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- Pagination -->
+        {% if totalPages > 1 %}
+            <div class="pagination-container">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination">
+                        <li class="page-item {{ currentPage == 1 ? 'disabled' : '' }}">
+                            <a class="page-link" href="{{ path('app_animes', app.request.query|merge({'page': currentPage - 1})) }}" aria-label="Previous">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                        </li>
+
+                        {% for i in 1..totalPages %}
+                            {% if i == 1 or i == totalPages or i >= currentPage - 1 and i <= currentPage + 1 %}
+                                <li class="page-item {{ currentPage == i ? 'active' : '' }}">
+                                    <a class="page-link" href="{{ path('app_animes', app.request.query|merge({'page': i})) }}">{{ i }}</a>
+                                </li>
+                            {% elseif i == 2 or i == totalPages - 1 %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        <li class="page-item {{ currentPage == totalPages ? 'disabled' : '' }}">
+                            <a class="page-link" href="{{ path('app_animes', app.request.query|merge({'page': currentPage + 1})) }}" aria-label="Next">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const toggleBtn = document.getElementById('toggleCategoryFilter');
+            const filterContainer = document.getElementById('categoryFilterContainer');
+            const toggleText = document.getElementById('toggleText');
+
+            if (!toggleBtn || !filterContainer || !toggleText) {
+                console.error('Filter toggle elements not found');
+                return;
+            }
+
+            const isCollapsed = localStorage.getItem('categoryFilterCollapsed') === 'true';
+
+            if (isCollapsed) {
+                filterContainer.classList.add('collapsed');
+                toggleText.textContent = 'Show Filters';
+                const icon = toggleBtn.querySelector('i');
+                if (icon) {
+                    icon.classList.remove('bi-sliders');
+                    icon.classList.add('bi-sliders-vertical');
+                }
+            }
+
+            toggleBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+
+                filterContainer.classList.toggle('collapsed');
+                const isNowCollapsed = filterContainer.classList.contains('collapsed');
+
+                toggleText.textContent = isNowCollapsed ? 'Show Filters' : 'Hide Filters';
+
+                const icon = toggleBtn.querySelector('i');
+                if (icon) {
+                    if (isNowCollapsed) {
+                        icon.classList.remove('bi-sliders');
+                        icon.classList.add('bi-sliders-vertical');
+                    } else {
+                        icon.classList.remove('bi-sliders-vertical');
+                        icon.classList.add('bi-sliders');
+                    }
+                }
+
+                if (isNowCollapsed) {
+                    const filterActions = filterContainer.querySelector('.filter-actions');
+                    if (filterActions) {
+                        setTimeout(() => {
+                            filterActions.style.opacity = '1';
+                        }, 100);
+                    }
+                }
+
+                localStorage.setItem('categoryFilterCollapsed', isNowCollapsed);
+            });
+
+            const categoryLabels = document.querySelectorAll('.category-tag label');
+            categoryLabels.forEach(label => {
+                label.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-3px)';
+                    this.style.boxShadow = '0 5px 15px rgba(0,0,0,0.2)';
+                });
+
+                label.addEventListener('mouseleave', function() {
+                    if (!this.previousElementSibling.checked) {
+                        this.style.transform = '';
+                        this.style.boxShadow = '';
+                    }
+                });
+            });
+        });
+    </script>
+{% endblock %}

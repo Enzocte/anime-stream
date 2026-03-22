@@ -1,0 +1,28 @@
+# config/services.yaml
+parameters:
+    avatars_directory: '%kernel.project_dir%/public/uploads/avatars'
+
+services:
+    # Default configuration for services
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    App\Service\FileUploader:
+        arguments:
+            $avatarDirectory: '%avatar_directory%'
+
+    App\Service\FrenchDateService:
+        tags:
+            - { name: kernel.event_subscriber }
+
+    App\Controller\ApiController:
+        arguments:
+            $projectDir: '%kernel.project_dir%'

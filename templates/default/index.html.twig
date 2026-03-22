@@ -1,0 +1,479 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}AnimeStream - Home{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .hero-section {
+            height: 80vh;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            margin-top: -70px;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.7) 50%, rgba(10,10,10,0.4) 100%);
+            z-index: 1;
+        }
+
+        .hero-overlay {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            padding-top: 100px;
+        }
+
+        .hero-content {
+            animation: fadeInUp 1.2s ease-out;
+        }
+
+        .hero-title {
+            font-size: 4rem;
+            font-weight: 800;
+            text-shadow: 0 2px 20px rgba(0,0,0,0.6);
+            background: linear-gradient(135deg, #fff 0%, #e0e0e0 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-description {
+            font-size: 1.25rem;
+            font-weight: 400;
+            margin-bottom: 2rem;
+            max-width: 600px;
+            color: rgba(255,255,255,0.9);
+            text-shadow: 0 1px 10px rgba(0,0,0,0.4);
+            line-height: 1.7;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: var(--primary-gradient);
+            color: white;
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 15px rgba(106, 17, 203, 0.3);
+            animation: fadeInRight 1s ease-out 0.6s backwards;
+        }
+
+        .hero-btn {
+            padding: 0.8rem 2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .hero-btn.btn-primary {
+            background: var(--primary-gradient);
+            border: none;
+            padding-left: 2.5rem;
+            position: relative;
+        }
+
+        .hero-btn.btn-primary i {
+            position: absolute;
+            left: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+        }
+
+        .hero-btn.btn-primary:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(106, 17, 203, 0.4);
+        }
+
+        .hero-btn.btn-outline-light {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .hero-btn.btn-outline-light:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+        }
+
+        .section-title {
+            font-weight: 700;
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            width: 60%;
+            height: 4px;
+            bottom: 0;
+            left: 0;
+            background: var(--primary-gradient);
+            border-radius: 10px;
+        }
+
+        .section-link {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--text-light) !important;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .section-link:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateX(5px);
+        }
+
+        .section-link i {
+            transition: all 0.3s ease;
+            margin-left: 5px;
+        }
+
+        .section-link:hover i {
+            transform: translateX(5px);
+        }
+
+        .anime-card {
+            border-radius: 16px;
+            overflow: hidden;
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.4s ease;
+            position: relative;
+            height: 100%;
+        }
+
+        .anime-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .anime-card .card-img-top {
+            height: 250px;
+            object-fit: cover;
+            transition: all 0.5s ease;
+        }
+
+        .anime-card:hover .card-img-top {
+            transform: scale(1.05);
+        }
+
+        .anime-card .card-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(0deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 60%);
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+
+        .anime-card:hover .card-overlay {
+            opacity: 1;
+        }
+
+        .anime-card .card-img-actions {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 3;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+
+        .anime-card:hover .card-img-actions {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .anime-card .card-img-actions .btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(5px);
+            color: white;
+            margin-bottom: 0.5rem;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .anime-card .card-img-actions .btn:hover {
+            background: var(--primary-gradient);
+            transform: scale(1.1);
+        }
+
+        .anime-card .card-body {
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        .anime-card .card-title {
+            font-weight: 700;
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+        }
+
+        .anime-card .badge {
+            font-weight: 500;
+            padding: 0.5rem 0.8rem;
+            margin-right: 0.3rem;
+            border-radius: 6px;
+        }
+
+        .anime-card .badge.bg-warning {
+            background: linear-gradient(135deg, #F09819, #EDDE5D) !important;
+            color: #000 !important;
+        }
+
+        .anime-card .badge.bg-secondary {
+            background: linear-gradient(135deg, #4b6cb7, #182848) !important;
+        }
+
+        .anime-card .badge.bg-primary {
+            background: linear-gradient(135deg, #6a11cb, #2575fc) !important;
+        }
+
+        .anime-card .card-footer {
+            padding: 1rem 1.5rem 1.5rem;
+        }
+
+        .anime-card .btn-primary {
+            font-weight: 600;
+            padding: 0.7rem 0;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .category-card {
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary-gradient);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+
+        .category-card:hover::before {
+            background: rgba(106, 17, 203, 0.7);
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+        }
+
+        .category-card h5 {
+            position: relative;
+            z-index: 2;
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+        }
+
+        .category-card:hover h5 {
+            transform: scale(1.1);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 992px) {
+            .hero-title {
+                font-size: 3rem;
+            }
+            .hero-section {
+                height: 70vh;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            .hero-section {
+                height: 60vh;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block hero %}
+    {% if randomHero is defined %}
+        <div class="hero-section" style="background-image: url('{{ randomHero.image_path }}');">
+            <div class="hero-overlay d-flex align-items-center">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="hero-content">
+                                <div class="hero-badge">Featured Anime</div>
+                                <h1 class="hero-title">{{ randomHero.nom }}</h1>
+                                <p class="hero-description">{{ randomHero.description|striptags|length > 200 ? randomHero.description|striptags|slice(0, 200) ~ '...' : randomHero.description|striptags }}</p>
+                                <div class="d-flex gap-3">
+                                    <a href="{{ path('app_anime', {'id': randomHero.id}) }}" class="btn hero-btn btn-primary">
+                                        <i class="bi bi-play-fill"></i> Watch Now
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <div class="container-fluid px-lg-5 py-5">
+        <!-- Featured Anime -->
+        <section class="mb-5 mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="section-title">Featured Anime</h2>
+                <a href="{{ path('app_animes') }}" class="section-link text-decoration-none">
+                    View All <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="row g-4">
+                {% for anime in randomAnimes %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="anime-card h-100">
+                            <div class="position-relative overflow-hidden">
+                                {% if anime.image_path %}
+                                    <img src="{{ anime.image_path }}" class="card-img-top" alt="{{ anime.nom }}">
+                                {% else %}
+                                    <div class="card-img-top bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 250px;">
+                                        <i class="bi bi-image fs-1"></i>
+                                    </div>
+                                {% endif %}
+                                <div class="card-overlay"></div>
+                                <div class="card-img-actions">
+                                    <button class="btn" title="Play">
+                                        <i class="bi bi-play-fill"></i>
+                                    </button>
+                                    <button class="btn" title="Add to list">
+                                        <i class="bi bi-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title">{{ anime.nom }}</h5>
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <span class="badge bg-warning text-dark">HD</span>
+                                        <span class="badge bg-secondary">SUB</span>
+                                    </div>
+                                </div>
+                                <div class="categories mb-2">
+                                    {% if anime.categories is defined and anime.categories is not empty %}
+                                        {% for category in anime.categories|slice(0, 3) %}
+                                            <span class="badge bg-primary">{{ category.nom }}</span>
+                                        {% endfor %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <a href="{{ path('app_anime', {'id': anime.id}) }}" class="btn btn-primary w-100">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Popular Categories -->
+        <section class="mb-5">
+            <h2 class="section-title mb-4">Popular Categories</h2>
+            <div class="row g-4">
+                {% if popularCategories is not empty %}
+                    {% for category in popularCategories %}
+                        <div class="col-6 col-md-3">
+                            <a href="{{ path('app_animes', {'categories[]': category.id}) }}" class="text-decoration-none">
+                                <div class="category-card" style="background-image: url('{{ randomAnimesCat[loop.index0 % 8].image_path }}')">
+                                    <h5 class="m-0">{{ category.nom }}</h5>
+                                </div>
+                            </a>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    {% for categoryName in ['Action', 'Romance', 'Comedy', 'Fantasy', 'Horror', 'Mecha', 'Adventure', 'Slice of Life'] %}
+                        <div class="col-6 col-md-3">
+                            <a href="#" class="text-decoration-none">
+                                <div class="category-card" style="background-image: url('{{ randomAnimesCat[loop.index0 % 8].image_path }}')">
+                                    <h5 class="m-0">{{ categoryName }}</h5>
+                                </div>
+                            </a>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </section>
+    </div>
+{% endblock %}

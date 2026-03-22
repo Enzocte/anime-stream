@@ -1,0 +1,940 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My Watchlist{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .watchlist-hero {
+            height: 40vh;
+            min-height: 300px;
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 3rem;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        .watchlist-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://images.unsplash.com/photo-1541562232579-512a21360020?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80') no-repeat center center;
+            background-size: cover;
+            opacity: 0.2;
+            z-index: 1;
+        }
+
+        .watchlist-hero-content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 3rem;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .watchlist-hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 15px rgba(0,0,0,0.6);
+            background: linear-gradient(135deg, #fff 0%, #e0e0e0 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .watchlist-hero p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            color: rgba(255,255,255,0.9);
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            margin-bottom: 1.5rem;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(5px);
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-3px);
+        }
+
+        .stat-card i {
+            font-size: 1.5rem;
+            margin-right: 0.8rem;
+            color: var(--primary);
+        }
+
+        .stat-card .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-right: 0.5rem;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .watchlist-controls {
+            background: rgba(30, 30, 40, 0.4);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.05);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .list-tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .list-tab {
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.7);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .list-tab:hover {
+            color: white;
+        }
+
+        .list-tab.active {
+            color: white;
+        }
+
+        .list-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--primary-gradient);
+            border-radius: 3px 3px 0 0;
+        }
+
+        .list-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .search-sort {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .list-search {
+            width: 280px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .list-search:focus {
+            background: rgba(255,255,255,0.12);
+            box-shadow: 0 0 0 3px rgba(106, 17, 203, 0.2);
+            border-color: rgba(106, 17, 203, 0.5);
+        }
+
+        .list-search::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+
+        .sort-dropdown .btn {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .sort-dropdown .btn:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .view-toggle button {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.7);
+            border-radius: 8px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .view-toggle button:hover {
+            background: rgba(255,255,255,0.15);
+            color: white;
+        }
+
+        .view-toggle button.active {
+            background: var(--primary-gradient);
+            color: white;
+            border-color: transparent;
+        }
+
+        .anime-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .anime-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .anime-card {
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.4s ease;
+            position: relative;
+            height: 100%;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .anime-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+        }
+
+        .anime-card .card-img-container {
+            height: 280px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .anime-card .card-img-top {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.5s ease;
+        }
+
+        .anime-card:hover .card-img-top {
+            transform: scale(1.05);
+        }
+
+        .anime-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: rgba(0,0,0,0.5);
+            z-index: 2;
+        }
+
+        .anime-progress-bar {
+            height: 100%;
+            background: var(--primary-gradient);
+            transition: width 0.5s ease;
+        }
+
+        .anime-card .card-overlay {
+            position: absolute;
+            top: 0;
+            right: 0;
+            padding: 0.6rem;
+            z-index: 2;
+            display: flex;
+            gap: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .anime-card:hover .card-overlay {
+            opacity: 1;
+        }
+
+        .anime-card .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .anime-card .action-btn:hover {
+            transform: scale(1.1);
+            background: var(--primary);
+        }
+
+        .anime-card .card-body {
+            padding: 1.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .anime-card .card-title {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .anime-card:hover .card-title {
+            color: var(--accent);
+        }
+
+        .anime-card .categories {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .anime-card .badge {
+            font-weight: 500;
+            padding: 0.45rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .anime-card .badge.bg-primary {
+            background: linear-gradient(135deg, #6a11cb, #2575fc) !important;
+        }
+
+        .anime-card .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .anime-card .progress-info .episodes {
+            font-weight: 600;
+        }
+
+        .anime-card .card-footer {
+            padding: 0 1.5rem 1.5rem;
+            background: transparent;
+            border: none;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .anime-card .btn {
+            flex-grow: 1;
+            font-weight: 500;
+            padding: 0.7rem 0;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .anime-card .btn-primary {
+            background: var(--primary-gradient);
+            border: none;
+            box-shadow: 0 4px 15px rgba(106, 17, 203, 0.2);
+        }
+
+        .anime-card .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(106, 17, 203, 0.3);
+        }
+
+        .anime-card .btn-outline-danger {
+            border-color: rgba(255,73,73,0.3);
+            color: rgba(255,73,73,0.9);
+        }
+
+        .anime-card .btn-outline-danger:hover {
+            background: rgba(255,73,73,0.1);
+            transform: translateY(-3px);
+        }
+
+        .anime-list-item {
+            display: flex;
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .anime-list-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .anime-list-item .list-img {
+            width: 120px;
+            height: 140px;
+            object-fit: cover;
+        }
+
+        .anime-list-item .list-content {
+            flex-grow: 1;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .anime-list-item .list-title {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .anime-list-item .list-categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .anime-list-item .list-progress {
+            margin-top: auto;
+        }
+
+        .anime-list-item .list-actions {
+            width: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 1rem;
+            gap: 0.5rem;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 5rem 0;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 6rem;
+            margin-bottom: 1.5rem;
+            display: block;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-weight: 700;
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+
+        .empty-state p {
+            font-size: 1.1rem;
+            color: rgba(255,255,255,0.6);
+            max-width: 500px;
+            margin: 0 auto 2rem;
+        }
+
+        .empty-state .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .suggestion-card {
+            width: 180px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .suggestion-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.1);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .suggestion-card img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+
+        .suggestion-card .suggestion-body {
+            padding: 1rem;
+        }
+
+        .suggestion-card h6 {
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .suggestion-card .btn {
+            font-size: 0.8rem;
+            padding: 0.3rem 0.7rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .watchlist-hero {
+                height: auto;
+                padding: 3rem 0;
+            }
+
+            .watchlist-hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .stats-row {
+                flex-direction: column;
+                gap: 0.8rem;
+            }
+
+            .list-actions {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+
+            .search-sort {
+                flex-direction: column;
+                gap: 0.8rem;
+            }
+
+            .list-search {
+                width: 100%;
+            }
+
+            .anime-list-item {
+                flex-direction: column;
+            }
+
+            .anime-list-item .list-img {
+                width: 100%;
+                height: 180px;
+            }
+
+            .anime-list-item .list-actions {
+                width: 100%;
+                flex-direction: row;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="container py-5">
+        <!-- Hero Section -->
+        <div class="watchlist-hero-content">
+            <h1>My Anime Watchlist</h1>
+            <p>Keep track of all your favorite anime series in one place.</p>
+
+            <div class="stats-row">
+                <div class="stat-card">
+                    <i class="bi bi-collection"></i>
+                    <div class="stat-value" id="totalAnime">0</div>
+                    <div class="stat-label">Total</div>
+                </div>
+                <div class="stat-card">
+                    <i class="bi bi-play-circle"></i>
+                    <div class="stat-value" id="watchingCount">0</div>
+                    <div class="stat-label">Watching</div>
+                </div>
+                <div class="stat-card">
+                    <i class="bi bi-check-circle"></i>
+                    <div class="stat-value" id="completedCount">0</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat-card">
+                    <i class="bi bi-bookmark"></i>
+                    <div class="stat-value" id="planCount">0</div>
+                    <div class="stat-label">Plan to Watch</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Watchlist Controls -->
+        <div class="watchlist-controls">
+            <div class="list-tabs">
+                <div class="list-tab active" data-tab="all">All</div>
+                <div class="list-tab" data-tab="watching">Watching</div>
+                <div class="list-tab" data-tab="completed">Completed</div>
+                <div class="list-tab" data-tab="plan">Plan to Watch</div>
+            </div>
+
+            <div class="list-actions">
+                <div class="search-sort">
+                    <input type="text" id="animeSearch" class="list-search" placeholder="Search anime...">
+                    <div class="dropdown sort-dropdown">
+                        <button class="btn dropdown-toggle" type="button" id="sortDropdown" data-bs-toggle="dropdown">
+                            <i class="bi bi-sort-alpha-down me-1"></i> Sort
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#" data-sort="name-asc">Name (A-Z)</a></li>
+                            <li><a class="dropdown-item" href="#" data-sort="name-desc">Name (Z-A)</a></li>
+                            <li><a class="dropdown-item" href="#" data-sort="date-asc">Date Added (Oldest)</a></li>
+                            <li><a class="dropdown-item" href="#" data-sort="date-desc">Date Added (Newest)</a></li>
+                            <li><a class="dropdown-item" href="#" data-sort="progress">Progress</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="view-toggle">
+                    <button id="gridView" class="active"><i class="bi bi-grid-3x3-gap-fill"></i></button>
+                    <button id="listView"><i class="bi bi-list-ul"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- My List Content -->
+        <section id="favoriteAnimesList">
+
+        </section>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyListMessage" style="display: none;">
+            <i class="bi bi-collection-play empty-icon"></i>
+            <h3>Your watchlist is empty</h3>
+            <p>Add anime to your watchlist to keep track of what you're watching, what you've completed, and what you plan to watch next.</p>
+
+            <a href="{{ path('app_animes') }}" class="btn btn-primary px-4 py-2">
+                <i class="bi bi-plus-circle me-2"></i> Browse Anime Collection
+            </a>
+
+            <div class="suggestions" id="suggestedAnime">
+
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const favorites = JSON.parse(localStorage.getItem('favoriteAnimes')) || [];
+            let episodeData = JSON.parse(localStorage.getItem('animeEpisodeData')) || {};
+
+            const favoritesList = document.getElementById('favoriteAnimesList');
+            const emptyMessage = document.getElementById('emptyListMessage');
+
+            console.log("Loaded favorites:", favorites); // Debugging
+
+            favorites.forEach(anime => {
+                if (!episodeData[anime.id]) {
+                    episodeData[anime.id] = {
+                        totalEpisodes: anime.id % 2 === 0 ? 13 : 12, // Example pattern
+                        watchedEpisodes: 1,
+                        status: 'watching',
+                        dateAdded: new Date().toISOString()
+                    };
+                }
+            });
+
+            localStorage.setItem('animeEpisodeData', JSON.stringify(episodeData));
+
+            const enhancedFavorites = favorites.map(anime => {
+                const animeData = episodeData[anime.id] || {
+                    totalEpisodes: 12,
+                    watchedEpisodes: 1,
+                    status: 'watching',
+                    dateAdded: new Date().toISOString()
+                };
+
+                return {
+                    ...anime,
+                    totalEpisodes: animeData.totalEpisodes,
+                    watchedEpisodes: animeData.watchedEpisodes,
+                    progress: (animeData.watchedEpisodes / animeData.totalEpisodes) * 100,
+                    status: animeData.status,
+                    dateAdded: animeData.dateAdded
+                };
+            });
+
+            updateStats(enhancedFavorites);
+
+            if (enhancedFavorites.length > 0) {
+                emptyMessage.style.display = 'none';
+                renderAnimeGrid(enhancedFavorites);
+                setupListeners(enhancedFavorites);
+            } else {
+                emptyMessage.style.display = 'block';
+                fetchSuggestedAnime();
+            }
+        });
+
+        function updateStats(animeList) {
+            document.getElementById('totalAnime').textContent = animeList.length;
+            document.getElementById('watchingCount').textContent =
+                animeList.filter(anime => anime.status === 'watching').length;
+            document.getElementById('completedCount').textContent =
+                animeList.filter(anime => anime.status === 'completed').length;
+            document.getElementById('planCount').textContent =
+                animeList.filter(anime => anime.status === 'plan').length;
+        }
+
+        function renderAnimeGrid(animeList) {
+            const favoritesList = document.getElementById('favoriteAnimesList');
+
+            let html = '<div class="anime-grid" id="animeGridView">';
+
+            animeList.forEach(anime => {
+                const progressPercent = (anime.watchedEpisodes / anime.totalEpisodes) * 100;
+                const statusBadge = getStatusBadge(anime.status);
+
+                html += `
+        <div class="anime-card" data-id="${anime.id}" data-status="${anime.status}" data-name="${anime.nom}">
+            <div class="card-img-container">
+                <img src="${anime.image || 'https://via.placeholder.com/300x450?text=No+Image'}" class="card-img-top" alt="${anime.nom}">
+                <div class="anime-progress">
+                    <div class="anime-progress-bar" style="width: ${progressPercent}%"></div>
+                </div>
+                <div class="card-overlay">
+                    <button class="action-btn" onclick="updateEpisodeCount(${anime.id}, ${anime.watchedEpisodes + 1})" title="Watch next episode">
+                        <i class="bi bi-plus-lg"></i>
+                    </button>
+                    <button class="action-btn" onclick="changeStatus(${anime.id}, 'completed')" title="Mark as completed">
+                        <i class="bi bi-check-lg"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <h5 class="card-title">${anime.nom}</h5>
+                <div class="categories">
+                    ${statusBadge}
+                    <span class="badge bg-secondary">EP ${anime.watchedEpisodes}/${anime.totalEpisodes}</span>
+                </div>
+                <div class="progress-info">
+                    <div class="status">Status: ${capitalizeFirstLetter(anime.status)}</div>
+                    <div class="episodes">Episodes: ${anime.watchedEpisodes}/${anime.totalEpisodes}</div>
+                </div>
+                <div class="progress mb-3" style="height: 6px;">
+                    <div class="progress-bar" role="progressbar" style="width: ${progressPercent}%"
+                        aria-valuenow="${progressPercent}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="/Animes/${anime.id}" class="btn btn-primary">
+                    <i class="bi bi-play-fill me-1"></i> Watch
+                </a>
+                <button class="btn btn-outline-danger" onclick="removeFavorite(${anime.id})">
+                    <i class="bi bi-trash me-1"></i> Remove
+                </button>
+            </div>
+        </div>`;
+            });
+
+            html += '</div>';
+
+            html += '<div class="anime-list" id="animeListView" style="display:none;">';
+
+            animeList.forEach(anime => {
+                const progressPercent = (anime.watchedEpisodes / anime.totalEpisodes) * 100;
+                const statusBadge = getStatusBadge(anime.status);
+
+                html += `
+        <div class="anime-list-item" data-id="${anime.id}" data-status="${anime.status}">
+            <img src="${anime.image || 'https://via.placeholder.com/120x140?text=No+Image'}" class="list-img" alt="${anime.nom}">
+            <div class="list-content">
+                <h5 class="list-title">${anime.nom}</h5>
+                <div class="list-categories">
+                    ${statusBadge}
+                    <span class="badge bg-secondary">EP ${anime.watchedEpisodes}/${anime.totalEpisodes}</span>
+                </div>
+                <div class="list-progress mt-auto">
+                    <div class="progress-info">
+                        <div class="status">Status: ${capitalizeFirstLetter(anime.status)}</div>
+                        <div class="episodes">Episodes: ${anime.watchedEpisodes}/${anime.totalEpisodes}</div>
+                    </div>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar" role="progressbar" style="width: ${progressPercent}%"
+                            aria-valuenow="${progressPercent}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="list-actions">
+                <button class="btn btn-sm btn-primary" onclick="updateEpisodeCount(${anime.id}, ${anime.watchedEpisodes + 1})">
+                    <i class="bi bi-plus-circle me-1"></i> Next Episode
+                </button>
+                <button class="btn btn-sm btn-success" onclick="changeStatus(${anime.id}, 'completed')">
+                    <i class="bi bi-check-circle me-1"></i> Mark Completed
+                </button>
+                <button class="btn btn-sm btn-outline-danger" onclick="removeFavorite(${anime.id})">
+                    <i class="bi bi-trash me-1"></i> Remove
+                </button>
+            </div>
+        </div>`;
+            });
+
+            html += '</div>';
+
+            favoritesList.innerHTML = html;
+        }
+
+        function getStatusBadge(status) {
+            switch(status) {
+                case 'watching':
+                    return '<span class="badge bg-primary">Watching</span>';
+                case 'completed':
+                    return '<span class="badge bg-success">Completed</span>';
+                case 'plan':
+                    return '<span class="badge bg-warning text-dark">Plan to Watch</span>';
+                default:
+                    return '<span class="badge bg-secondary">Unknown</span>';
+            }
+        }
+
+        function setupListeners(animeList) {
+            document.querySelectorAll('.list-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.list-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+
+                    const tabName = this.dataset.tab;
+                    filterAnimeByTab(tabName, animeList);
+                });
+            });
+
+            document.getElementById('gridView').addEventListener('click', function() {
+                this.classList.add('active');
+                document.getElementById('listView').classList.remove('active');
+                document.getElementById('animeGridView').style.display = 'grid';
+                document.getElementById('animeListView').style.display = 'none';
+            });
+
+            document.getElementById('listView').addEventListener('click', function() {
+                this.classList.add('active');
+                document.getElementById('gridView').classList.remove('active');
+                document.getElementById('animeGridView').style.display = 'none';
+                document.getElementById('animeListView').style.display = 'flex';
+            });
+
+            document.getElementById('animeSearch').addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                const activeTab = document.querySelector('.list-tab.active').dataset.tab;
+
+                filterAnimeBySearch(searchTerm, activeTab, animeList);
+            });
+        }
+
+        function updateEpisodeCount(animeId, newCount) {
+            const episodeData = JSON.parse(localStorage.getItem('animeEpisodeData')) || {};
+
+            if (episodeData[animeId]) {
+                const totalEp = episodeData[animeId].totalEpisodes;
+                newCount = Math.min(newCount, totalEp);
+
+                episodeData[animeId].watchedEpisodes = newCount;
+
+                if (newCount >= totalEp) {
+                    episodeData[animeId].status = 'completed';
+                } else if (newCount > 0) {
+                    episodeData[animeId].status = 'watching';
+                }
+
+                localStorage.setItem('animeEpisodeData', JSON.stringify(episodeData));
+
+                location.reload();
+            }
+        }
+
+        function changeStatus(animeId, newStatus) {
+            const episodeData = JSON.parse(localStorage.getItem('animeEpisodeData')) || {};
+
+            if (episodeData[animeId]) {
+                episodeData[animeId].status = newStatus;
+
+                if (newStatus === 'completed') {
+                    episodeData[animeId].watchedEpisodes = episodeData[animeId].totalEpisodes;
+                }
+
+                // Save updated data
+                localStorage.setItem('animeEpisodeData', JSON.stringify(episodeData));
+
+                location.reload();
+            }
+        }
+
+        function removeFavorite(animeId) {
+            const favorites = JSON.parse(localStorage.getItem('favoriteAnimes')) || [];
+            const newFavorites = favorites.filter(anime => anime.id !== animeId);
+            localStorage.setItem('favoriteAnimes', JSON.stringify(newFavorites));
+
+            const episodeData = JSON.parse(localStorage.getItem('animeEpisodeData')) || {};
+            delete episodeData[animeId];
+            localStorage.setItem('animeEpisodeData', JSON.stringify(episodeData));
+
+            location.reload();
+        }
+
+        function capitalizeFirstLetter(string) {
+            return string.charAt(0).toUpperCase() + string.slice(1);
+        }
+    </script>
+{% endblock %}
